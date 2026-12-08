@@ -1,16 +1,22 @@
+import io
 import json
 import queue
 import subprocess
 import sys
 import threading
 import tkinter as tk
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 import pandas as pd
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = (
+    Path(sys.executable).resolve().parent
+    if getattr(sys, "frozen", False)
+    else Path(__file__).resolve().parent
+)
 COLORS = {
     "background": "#F3F6FB",
     "surface": "#FFFFFF",
@@ -525,9 +531,7 @@ class ResearchApp:
             )
             return
 
-        command = [
-            sys.executable,
-            str(ROOT / "logistic_regression.py"),
+        arguments = [
             "--train-expression",
             self.train_expression.get(),
             "--train-labels",
@@ -551,13 +555,36 @@ class ResearchApp:
         self.status.set("Loading data and fitting model…")
         self._write_log("Starting training and external test evaluation…")
         threading.Thread(
-            target=self._execute_model, args=(command,), daemon=True
+            target=self._execute_model, args=(arguments,), daemon=True
         ).start()
 
-    def _execute_model(self, command: list[str]) -> None:
+    def _execute_model(self, arguments: list[str]) -> None:
+        if getattr(sys, "frozen", False):
+            output = io.StringIO()
+            try:
+                from logistic_regression import main as train_model
+
+                with redirect_stdout(output), redirect_stderr(output):
+                    train_model(arguments)
+                self.events.put(("complete", 0, output.getvalue(), ""))
+            except Exception as error:
+                self.events.put(
+                    (
+                        "complete",
+                        1,
+                        output.getvalue(),
+                        f"{type(error).__name__}: {error}",
+                    )
+                )
+            return
+
         try:
             completed = subprocess.run(
-                command,
+                [
+                    sys.executable,
+                    str(ROOT / "logistic_regression.py"),
+                    *arguments,
+                ],
                 cwd=ROOT,
                 capture_output=True,
                 text=True,
@@ -668,6 +695,11 @@ class ResearchApp:
 
 
 def main() -> None:
+    if len(sys.argv) > 1 and sys.argv[1] == "--run-training":
+        from logistic_regression import main as train_model
+
+        train_model(sys.argv[2:])
+        return
     root = tk.Tk()
     ResearchApp(root)
     root.mainloop()

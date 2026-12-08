@@ -74,7 +74,7 @@ def coefficient_table(
     )
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         description="Train logistic regression on GSE164378 and test on GSE149652."
     )
@@ -121,7 +121,7 @@ def main() -> None:
         default="output",
         help="Directory for result CSV and JSON files",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     X_train = load_expression(args.train_expression)
     y_train = load_labels(

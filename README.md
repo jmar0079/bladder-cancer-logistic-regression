@@ -123,6 +123,28 @@ training and external evaluation, and review:
 - The highest-magnitude model coefficients and their direction
 - A run log and an explanation of what to look for
 
+## Build a Windows executable
+
+From Windows, install the build dependencies and run the build script:
+
+```powershell
+py -m pip install -r requirements-build.txt
+.\build_windows.bat
+```
+
+The single-file executable is created at `dist\CellScope.exe`. It includes
+Python, the GUI, and the model dependencies, so the recipient does not need to
+install Python separately. On first launch, Windows SmartScreen may show a
+warning because this educational executable is not code-signed.
+
+For a prebuilt Windows download, see the repository's
+[Releases page](https://github.com/jmar0079/bladder-cancer-logistic-regression/releases).
+
+The executable does not contain the GEO datasets or generated expression
+matrices. Prepare the CSV files using the steps above, then open
+`dist\CellScope.exe` and select those files in the GUI. Its training/evaluation
+button remains functional in the packaged app.
+
 ## Run from the command line
 
 ```powershell

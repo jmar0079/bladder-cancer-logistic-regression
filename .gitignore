@@ -11,8 +11,10 @@
 /GSE149652_cell_metadata.csv
 
 # Model outputs
-/output/
-/output-normalized/
+/output*/
+/build/
+/dist/
+/*.spec
 
 # Python build/cache files
 __pycache__/
