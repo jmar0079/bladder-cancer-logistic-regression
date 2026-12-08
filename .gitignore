@@ -1,0 +1,26 @@
+# Downloaded GEO datasets
+/data/
+/*_RAW/
+*.csv.gz
+*.mtx.gz
+*.tsv.gz
+
+# Generated expression matrices, labels, and metadata
+/GSE*_expression.csv
+/GSE*_labels.csv
+/GSE149652_cell_metadata.csv
+
+# Model outputs
+/output/
+/output-normalized/
+
+# Python build/cache files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db
